@@ -115,7 +115,7 @@ async function createSessionForOrder({ orderId, customerEmail, successUrl, cance
   let orderRows;
   try {
     ({ rows: orderRows } = await db.query(
-      `SELECT shipping_fee, is_delivery,
+      `SELECT shipping_fee, is_delivery, origin, total_amount, parent_order_id,
               COALESCE(discount_amount, 0) AS discount_amount,
               coupon_code
          FROM orders WHERE id = $1`,
@@ -123,9 +123,9 @@ async function createSessionForOrder({ orderId, customerEmail, successUrl, cance
     ));
   } catch (e) {
     const msg = String(e?.message || '');
-    if (e?.code === '42703' && /discount_amount|coupon_code/i.test(msg)) {
+    if (e?.code === '42703' && /discount_amount|coupon_code|parent_order_id/i.test(msg)) {
       ({ rows: orderRows } = await db.query(
-        `SELECT shipping_fee, is_delivery FROM orders WHERE id = $1`,
+        `SELECT shipping_fee, is_delivery, origin, total_amount FROM orders WHERE id = $1`,
         [orderId],
       ));
       if (orderRows[0]) {
@@ -145,6 +145,9 @@ async function createSessionForOrder({ orderId, customerEmail, successUrl, cance
   const orderCouponCode = orderRows[0].coupon_code
     ? String(orderRows[0].coupon_code).trim()
     : '';
+  const isTroca = String(orderRows[0].origin || '').trim().toLowerCase() === 'troca';
+  const trocaDiffCents = Math.round(Number(orderRows[0].total_amount || 0) * 100);
+  const parentOrderId = orderRows[0].parent_order_id ?? null;
 
   const { rows: lines } = await db.query(
     `
@@ -166,7 +169,31 @@ async function createSessionForOrder({ orderId, customerEmail, successUrl, cance
 
   /** @type {import('stripe').Stripe.Checkout.SessionCreateParams.LineItem[]} */
   let line_items;
-  if (discountAmount >= 0.005) {
+  if (isTroca) {
+    /**
+     * Numa troca os `order_items` são os artigos novos a preço cheio, mas o cliente
+     * só deve pagar a diferença (`total_amount`) — o que devolveu já está abatido.
+     * Cobrar as linhas normais faria overcharge e o webhook rejeitaria por amount_mismatch.
+     */
+    if (trocaDiffCents < 1) {
+      const err = new Error('Esta troca não tem diferença a pagar — não precisa de link Stripe.');
+      err.status = 400;
+      throw err;
+    }
+    const parentLabel = parentOrderId ? ` (pedido #${parentOrderId})` : '';
+    line_items = [
+      {
+        quantity: 1,
+        price_data: {
+          currency: 'eur',
+          unit_amount: trocaDiffCents,
+          product_data: {
+            name: `Diferença da troca #${orderId}${parentLabel}`.slice(0, 120),
+          },
+        },
+      },
+    ];
+  } else if (discountAmount >= 0.005) {
     const netCents = Math.round((itemsSum - discountAmount) * 100);
     if (netCents < 1) {
       const err = new Error('Total após desconto inválido para Stripe.');

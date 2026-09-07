@@ -123,6 +123,46 @@ async function queryOrdersJoinedCustomer(whereSql, params = []) {
   }
 }
 
+/**
+ * Anula o lado «devolução» de uma troca ao cancelá-la ou apagá-la.
+ *
+ * Criar a troca repõe no stock os artigos que o cliente devolveu; se depois a troca
+ * é revertida, o cliente fica com os artigos originais e esse stock tem de sair
+ * outra vez — caso contrário sobra stock fantasma que leva a oversell.
+ * Devolver os artigos novos ao stock já é tratado pelas `order_items`.
+ *
+ * Pode deixar `stock_quantity` negativo se a unidade reposta já tiver sido vendida
+ * entretanto — isso é intencional e sinaliza a falta real ao operador.
+ */
+async function revertTrocaReturnedStock(client, orderId) {
+  let rows;
+  try {
+    ({ rows } = await client.query(
+      `SELECT (item->>'sku')::text AS sku,
+              COALESCE(SUM((item->>'quantity')::int), 0) AS qty
+         FROM orders o,
+              LATERAL jsonb_array_elements(COALESCE(o.returned_items, '[]'::jsonb)) AS item
+        WHERE o.id = $1
+        GROUP BY (item->>'sku')::text`,
+      [orderId],
+    ));
+  } catch (err) {
+    // Instalação sem a migração 2026-05-22 (sem coluna returned_items) — nada a reverter.
+    if (err?.code === '42703') return 0;
+    throw err;
+  }
+
+  for (const r of rows) {
+    await client.query(
+      `UPDATE product_variants
+          SET stock_quantity = stock_quantity - $1
+        WHERE sku = $2`,
+      [Number(r.qty) || 0, r.sku],
+    );
+  }
+  return rows.length;
+}
+
 /** Garante JSON/API com `customer_notes` explícito (evita omitir undefined no admin). */
 function normalizeCustomerNotesOnOrder(row) {
   if (!row || typeof row !== 'object') return row;
@@ -168,7 +208,8 @@ class OrderService {
   }
 
   /**
-   * PDV: gera sessão Stripe Checkout para pedido loja física pendente com payment_method = stripe.
+   * Gera sessão Stripe Checkout para pedido pendente com payment_method = stripe.
+   * Aceita PDV (loja física) e trocas — na troca cobra-se só a diferença.
    * POST `/api/orders/:id/stripe-checkout-session`
    */
   async createPdvStripeCheckoutSession(orderId) {
@@ -182,8 +223,8 @@ class OrderService {
       throw new Error('Pedido não encontrado.');
     }
     const origin = String(order.origin || '').trim().toLowerCase();
-    if (origin !== 'loja_fisica') {
-      throw new Error('Só pedidos da loja física (PDV) podem usar este link Stripe.');
+    if (origin !== 'loja_fisica' && origin !== 'troca') {
+      throw new Error('Só pedidos da loja física (PDV) ou trocas podem usar este link Stripe.');
     }
     if (String(order.status) !== 'aguardando_pagamento') {
       throw new Error('O pedido tem de estar pendente de pagamento para gerar o link Stripe.');
@@ -709,6 +750,7 @@ class OrderService {
           [it.quantity, it.sku]
         );
       }
+      const trocaReturnedReverted = await revertTrocaReturnedStock(client, orderId);
 
       await client.query(
         `UPDATE orders SET status = 'cancelado' WHERE id = $1`,
@@ -716,7 +758,9 @@ class OrderService {
       );
 
       await client.query('COMMIT');
-      await LogService.register('system', 'order_cancelled', { orderId, stockRestored: items.length });
+      await LogService.register('system', 'order_cancelled', {
+        orderId, stockRestored: items.length, trocaReturnedReverted,
+      });
       console.log(`[orderService] cancelOrder#${orderId} → stock devolvido para ${items.length} items`);
       return { success: true, orderId, stockRestored: items.length };
     } catch (error) {
@@ -967,6 +1011,7 @@ class OrderService {
             [it.quantity, it.sku]
           );
         }
+        await revertTrocaReturnedStock(client, orderId);
         // Reverte contador do cliente apenas se efectivamente foi contabilizado
         if (wasPaid && order.customer_id) {
           await client.query(

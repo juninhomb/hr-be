@@ -40,14 +40,16 @@ async function alreadyReturnedBySku(client, parentId) {
  *     e usa o snapshot do `order_items.unit_price` original
  *  5. Para cada SKU novo: deduz stock atomicamente, lê preço da variante
  *  6. Calcula diff = sum(novos) - sum(devolvidos)
- *     - diff < 0 → rejeita (Phase 1)
+ *     - diff < 0 → reembolso ao cliente; `total_amount` fica negativo para a
+ *       receita do dashboard reflectir a devolução (SUM(total_amount)).
  *  7. Restaura stock dos devolvidos
  *  8. Insere nova `orders` com origin='troca', parent_order_id, returned_items
  *     - status:
- *         dinheiro / a_definir + diff > 0  → 'aguardando_pagamento'
- *         dinheiro            + diff = 0  → 'pago' (swap directo)
- *         stripe              + diff > 0  → 'aguardando_pagamento'
- *         stripe              + diff = 0  → 'pago'
+ *         diff = 0             → 'pago' (swap directo)
+ *         diff < 0             → 'pago' (reembolso entregue no momento)
+ *         dinheiro   + diff > 0 → 'pago' (cliente paga ao balcão)
+ *         stripe     + diff > 0 → 'aguardando_pagamento' (link gerado depois)
+ *         a_definir  + diff > 0 → 'aguardando_pagamento'
  *  9. Insere `order_items` com os novos artigos
  * 10. Log audit `troca_created`
  *
@@ -191,21 +193,20 @@ async function createExchange({
     }
     newItemsTotal = round2(newItemsTotal);
 
-    // 7) Diferença
+    // 7) Diferença — negativa significa reembolso ao cliente
     const diff = round2(newItemsTotal - returnedTotal);
-    if (diff < 0) {
+    if (diff < 0 && paymentNorm === 'stripe') {
       throw new Error(
-        `Diferença negativa (€${Math.abs(diff).toFixed(2)}) — reembolso não suportado, gerir manualmente.`,
+        `Reembolso de €${Math.abs(diff).toFixed(2)} não pode ser feito por Stripe — `
+        + 'devolve em dinheiro ou por MB Way/transferência.',
       );
     }
 
     // 8) Determina status inicial
-    //    diff = 0 → pago directo (swap)
-    //    diff > 0 + dinheiro → pago (cliente paga em dinheiro no momento)
-    //    diff > 0 + stripe   → aguardando_pagamento (gera sessão depois)
-    //    diff > 0 + a_definir → aguardando_pagamento
+    //    Reembolso e swap directo liquidam de imediato; só sobra pendente quando
+    //    o cliente ainda tem de pagar por Stripe ou MB Way/transferência.
     let status;
-    if (diff === 0) status = 'pago';
+    if (diff <= 0) status = 'pago';
     else if (paymentNorm === 'dinheiro') status = 'pago';
     else status = 'aguardando_pagamento';
 

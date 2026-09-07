@@ -162,9 +162,15 @@ function buildBlocks(order) {
 
   // Totais
   if (isTroca) {
+    const diffAmount = Number(order.total_amount || 0);
     row('Subtotal novos', fmtMoney(itemsTotal));
     row('Devolvido', `- ${fmtMoney(returnedTotal)}`);
-    row('DIFERENÇA', fmtMoney(order.total_amount), { size: 11 });
+    // Diferença negativa = reembolso; o sinal isolado passa despercebido em térmica.
+    row(
+      diffAmount < 0 ? 'A DEVOLVER' : 'DIFERENÇA',
+      fmtMoney(Math.abs(diffAmount)),
+      { size: 11 },
+    );
   } else {
     row('Subtotal', fmtMoney(itemsTotal));
     if (Number(order.discount_amount || 0) > 0.004) {

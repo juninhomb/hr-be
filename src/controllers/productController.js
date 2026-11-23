@@ -1,6 +1,7 @@
 const ProductService = require('../services/productService');
 const ProductImageService = require('../services/productImageService');
 const { collectGalleryFiles } = require('../config/upload');
+const { normalizeSku } = require('../utils/sku');
 
 class ProductController {
   async list(req, res, next) {
@@ -38,7 +39,7 @@ class ProductController {
       const product = await ProductService.createProduct({
         name: name.trim(),
         base_price: priceNum,
-        sku: sku.trim().toUpperCase(),
+        sku: normalizeSku(sku),
         color_id: color_id ?? null,
         color: color?.trim() || null,
         size: size?.trim() || null,
@@ -67,7 +68,7 @@ class ProductController {
       if (!sku) return res.status(400).json({ error: 'sku é obrigatório' });
       const stockNum = Number.isFinite(Number(stock_quantity)) ? Number(stock_quantity) : 0;
       const variant = await ProductService.addVariantToProduct(productId, {
-        sku: sku.trim().toUpperCase(),
+        sku: normalizeSku(sku),
         color_id: color_id ?? null,
         color: color?.trim() || null,
         size: size?.trim() || null,

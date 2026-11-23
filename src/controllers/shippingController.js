@@ -1,4 +1,6 @@
 const ShippingService = require('../services/shippingService');
+const PublicService = require('../services/publicService');
+const { isBlackFriday, applyBlackFridayShipping } = require('../utils/blackFriday');
 
 class ShippingController {
   // -----------------------------------------------------------------
@@ -41,15 +43,39 @@ class ShippingController {
     try {
       const country = String(req.query.country || '').trim();
       const postalCode = String(req.query.postal_code || '').trim();
-      const subtotal = Number(req.query.subtotal || 0) || 0;
+      let subtotal = Number(req.query.subtotal || 0) || 0;
+      let payableEur = subtotal;
 
       if (!country) {
         return res.status(400).json({ error: 'country é obrigatório.' });
       }
 
-      const result = await ShippingService.computeFee({
-        country, postal_code: postalCode, subtotal,
-      });
+      const rawItems = req.query.items;
+      if (rawItems) {
+        let items = null;
+        try {
+          items = JSON.parse(String(rawItems));
+        } catch {
+          items = null;
+        }
+        if (Array.isArray(items) && items.length) {
+          const priced = await PublicService.merchandiseForQuote(items);
+          subtotal = priced.shippingSubtotalEur;
+          payableEur = priced.payableEur;
+        }
+      } else if (isBlackFriday()) {
+        const catalogCents = Math.round(subtotal * 100);
+        const off = Math.round((catalogCents * 15) / 100);
+        payableEur = (catalogCents - off) / 100;
+        subtotal = payableEur;
+      }
+
+      const result = applyBlackFridayShipping(
+        await ShippingService.computeFee({
+          country, postal_code: postalCode, subtotal,
+        }),
+        { country, payableEur },
+      );
 
       if (!result.zone) {
         return res.status(404).json({
@@ -71,7 +97,10 @@ class ShippingController {
           free_above_eur: result.zone.free_above_eur,
         },
       });
-    } catch (e) { next(e); }
+    } catch (e) {
+      if (e.status) return res.status(e.status).json({ error: e.message });
+      next(e);
+    }
   }
 
   /**

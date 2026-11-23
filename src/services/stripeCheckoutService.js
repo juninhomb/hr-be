@@ -200,7 +200,9 @@ async function createSessionForOrder({ orderId, customerEmail, successUrl, cance
       err.status = 500;
       throw err;
     }
-    const coupLabel = orderCouponCode ? ` (cupão ${orderCouponCode})` : '';
+    const coupLabel = orderCouponCode === 'BLACKFRIDAY'
+      ? ' — Black Friday −15%'
+      : (orderCouponCode ? ` (cupão ${orderCouponCode})` : '');
     line_items = [
       {
         quantity: 1,

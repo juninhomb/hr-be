@@ -6,6 +6,12 @@ const emailService = require('./emailService');
 const { assertValidWhatsappOrThrow, canonicalWhatsappNumber } = require('../utils/whatsappNormalize');
 const { upsertCustomerAddress } = require('./customerAddressService');
 const { resolveCoupon } = require('../utils/discountCoupons');
+const {
+  COUPON_CODE: BLACK_FRIDAY_CODE,
+  isBlackFriday,
+  summarizePricedLines,
+  applyBlackFridayShipping,
+} = require('../utils/blackFriday');
 const { assertStripeCheckoutRedirects } = require('../utils/stripeCheckoutRedirects');
 
 /**
@@ -281,10 +287,44 @@ class PublicService {
   }
 
   /**
+   * Subtotal de catálogo (e, na Black Friday, o valor já com 15%) a partir
+   * dos SKUs. Usado pela quote de portes para não confiar no número do browser.
+   */
+  async merchandiseForQuote(items) {
+    if (!Array.isArray(items) || items.length === 0) {
+      throw publicError(400, 'O carrinho está vazio.');
+    }
+    const skus = items.map((i) => String(i.sku || '').trim()).filter(Boolean);
+    if (!skus.length) throw publicError(400, 'Itens inválidos.');
+
+    let variantsRes;
+    try {
+      variantsRes = await db.query(buildCheckoutVariantsSql(true), [skus]);
+    } catch (vqErr) {
+      if (!isMissingIsActiveColumn(vqErr)) throw vqErr;
+      variantsRes = await db.query(buildCheckoutVariantsSql(false), [skus]);
+    }
+    const bySku = new Map(variantsRes.rows.map((r) => [r.sku, r]));
+    const entries = [];
+    for (const it of items) {
+      const sku = String(it.sku || '').trim();
+      const qty = parseInt(it.quantity, 10);
+      if (!sku || !qty || qty <= 0) throw publicError(400, 'Itens inválidos.');
+      const variant = bySku.get(sku);
+      if (!variant) throw publicError(400, `SKU inválido: ${sku}.`);
+      entries.push({ basePrice: variant.base_price, qty });
+    }
+    return summarizePricedLines(entries);
+  }
+
+  /**
    * Pré-visualização de cupão (mesmos preços que no checkout; só leitura).
    * POST `/api/public/coupon-quote`
    */
   async couponQuote({ code, items }) {
+    if (isBlackFriday()) {
+      throw publicError(400, 'Durante a Black Friday o desconto de 15% já está aplicado. Os cupões ficam suspensos.');
+    }
     if (!String(code || '').trim()) {
       throw publicError(400, 'Indica o código do cupão.');
     }
@@ -480,30 +520,10 @@ class PublicService {
       }
     }
 
-    // -------- Frete: SEMPRE calculado pelo servidor --------
+    // Frete calculado depois dos preços da DB (dentro da transação).
     let shippingFee = 0;
     let shippingZone = null;
-    if (isDelivery) {
-      const subtotalPreview = previewSubtotal(items);
-      const quote = await ShippingService.computeFee({
-        country,
-        postal_code: postalCode,
-        subtotal: subtotalPreview,
-      });
-      if (!quote.zone) {
-        throw publicError(
-          400,
-          'Não fazemos entrega para este destino ainda. Fala connosco pelo WhatsApp.'
-        );
-      }
-      // Zonas UE (`requires_whatsapp_checkout`): regista `shipping_zone_id` mas
-      // `shipping_fee = 0` até a equipa acordar portes no WhatsApp e usar PATCH /shipping-fee no admin.
-      shippingFee = quote.fee;
-      shippingZone = quote.zone;
-      if (quote.zone.requires_whatsapp_checkout) {
-        shippingFee = 0;
-      }
-    }
+    let priced = null;
 
     const client = await db.connect();
     try {
@@ -574,6 +594,43 @@ class PublicService {
         variantsRes = await client.query(buildCheckoutVariantsSql(false), [skus]);
       }
       const bySku = new Map(variantsRes.rows.map((r) => [r.sku, r]));
+
+      const pricedEntries = [];
+      for (const it of items) {
+        const sku = String(it.sku).trim();
+        const qty = parseInt(it.quantity, 10);
+        if (!qty || qty <= 0) {
+          throw publicError(400, `Quantidade inválida para ${sku}.`);
+        }
+        const variant = bySku.get(sku);
+        if (!variant) throw publicError(400, `SKU inválido: ${sku}.`);
+        pricedEntries.push({ basePrice: variant.base_price, qty });
+      }
+      priced = summarizePricedLines(pricedEntries);
+
+      // Frete: preços da DB, nunca o valor enviado pelo browser.
+      // Na Black Friday o limiar usa o total já com 15%.
+      if (isDelivery) {
+        const quote = applyBlackFridayShipping(
+          await ShippingService.computeFee({
+            country,
+            postal_code: postalCode,
+            subtotal: priced.shippingSubtotalEur,
+          }),
+          { country, payableEur: priced.payableEur },
+        );
+        if (!quote.zone) {
+          throw publicError(
+            400,
+            'Não fazemos entrega para este destino ainda. Fala connosco pelo WhatsApp.',
+          );
+        }
+        shippingFee = quote.fee;
+        shippingZone = quote.zone;
+        if (quote.zone.requires_whatsapp_checkout) {
+          shippingFee = 0;
+        }
+      }
 
       // 3) Cria order header com total temporário (vai ser actualizado)
       const insertOrderBaseParams = [
@@ -654,17 +711,23 @@ class PublicService {
 
       let discountAmount = 0;
       let couponStored = null;
-      const couponTrim = String(rawCoupon ?? '').trim();
-      if (couponTrim) {
-        const resolved = await resolveCoupon(client, couponTrim, itemsTotal);
-        if (!resolved) {
-          throw publicError(400, 'Cupão inválido ou indisponível.');
+      let itemsNet;
+      if (isBlackFriday()) {
+        discountAmount = priced.discountEur;
+        couponStored = discountAmount >= 0.005 ? BLACK_FRIDAY_CODE : null;
+        itemsNet = priced.payableEur;
+      } else {
+        const couponTrim = String(rawCoupon ?? '').trim();
+        if (couponTrim) {
+          const resolved = await resolveCoupon(client, couponTrim, itemsTotal);
+          if (!resolved) {
+            throw publicError(400, 'Cupão inválido ou indisponível.');
+          }
+          discountAmount = resolved.discountAmount;
+          couponStored = resolved.code;
         }
-        discountAmount = resolved.discountAmount;
-        couponStored = resolved.code;
+        itemsNet = Math.round((itemsTotal - discountAmount) * 100) / 100;
       }
-
-      const itemsNet = Math.round((itemsTotal - discountAmount) * 100) / 100;
       if (itemsNet < 0.01) {
         throw publicError(400, 'O desconto não pode anular o valor dos artigos.');
       }
@@ -867,21 +930,6 @@ function groupProductRows(rows) {
     colors: Array.from(p.colors),
     sizes: Array.from(p.sizes),
   }));
-}
-
-/**
- * Estimativa de subtotal apenas para passar ao `ShippingService.computeFee`
- * (decide se aplica `free_above_eur`). Os preços reais são revalidados
- * dentro da transação a partir da DB.
- */
-function previewSubtotal(items) {
-  if (!Array.isArray(items)) return 0;
-  return items.reduce((sum, it) => {
-    const qty = parseInt(it?.quantity, 10) || 0;
-    const unit = Number(it?.unit_price);
-    if (qty > 0 && Number.isFinite(unit) && unit > 0) return sum + unit * qty;
-    return sum;
-  }, 0);
 }
 
 const MAX_CUSTOMER_NOTES_LEN = 2000;

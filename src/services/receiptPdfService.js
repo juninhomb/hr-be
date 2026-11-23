@@ -174,7 +174,12 @@ function buildBlocks(order) {
   } else {
     row('Subtotal', fmtMoney(itemsTotal));
     if (Number(order.discount_amount || 0) > 0.004) {
-      row(`Desc.${order.coupon_code ? ` (${order.coupon_code})` : ''}`, `- ${fmtMoney(order.discount_amount)}`);
+      row(
+        String(order.coupon_code || '').toUpperCase() === 'BLACKFRIDAY'
+          ? 'Black Friday −15%'
+          : `Desc.${order.coupon_code ? ` (${order.coupon_code})` : ''}`,
+        `- ${fmtMoney(order.discount_amount)}`,
+      );
     }
     if (ship > 0.004) row('Portes', fmtMoney(ship));
     row('TOTAL', fmtMoney(order.total_amount), { size: 11 });

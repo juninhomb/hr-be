@@ -231,6 +231,10 @@ app.listen(PORT, '0.0.0.0', () => {
   🌐 Endpoints públicos:    /api/public/*
   ==============================================
   `);
+  const bf = String(process.env.BLACK_FRIDAY ?? '').trim().toLowerCase();
+  if (bf === 'true' || bf === '1' || bf === 'yes') {
+    console.log('[black-friday] ACTIVA — 15% no site e portes grátis em Portugal continental desde 120 € (já com desconto).');
+  }
   console.log(`A escuta em http://0.0.0.0:${PORT} — mantém este terminal aberto (Ctrl+C para parar).`);
 }).on('error', (err) => {
   if (err && err.code === 'EADDRINUSE') {

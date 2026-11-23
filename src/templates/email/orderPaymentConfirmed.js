@@ -97,12 +97,16 @@ function linesHtml(items) {
   return `<table style="width:100%;border-collapse:collapse;margin:8px 0">${rows}</table>`;
 }
 
-function summaryText({ isDelivery, shippingFee, subtotal, totalAmount }) {
+function summaryText({ isDelivery, shippingFee, subtotal, totalAmount, discountAmount, discountLabel }) {
   const ship = num(shippingFee);
   const showShip = Boolean(isDelivery) && ship > 0.009;
+  const discount = num(discountAmount);
   const total = num(totalAmount);
   const lines = [];
   lines.push(`Subtotal (artigos): ${fmtMoney(subtotal)}`);
+  if (discount > 0.009) {
+    lines.push(`${discountLabel || 'Desconto'}: - ${fmtMoney(discount)}`);
+  }
   if (showShip) {
     lines.push(`Portes de envio: ${fmtMoney(ship)}`);
     lines.push(`Total pago (artigos + portes): ${fmtMoney(total)}`);
@@ -114,12 +118,16 @@ function summaryText({ isDelivery, shippingFee, subtotal, totalAmount }) {
   return lines.join('\n');
 }
 
-function summaryHtml({ isDelivery, shippingFee, subtotal, totalAmount }) {
+function summaryHtml({ isDelivery, shippingFee, subtotal, totalAmount, discountAmount, discountLabel }) {
   const ship = num(shippingFee);
   const showShip = Boolean(isDelivery) && ship > 0.009;
+  const discount = num(discountAmount);
   const total = num(totalAmount);
   const extra = showShip
     ? `<p style="margin:12px 0 0;font-size:14px;color:#444">O <strong>total pago</strong> inclui os <strong>portes de envio</strong>.</p>`
+    : '';
+  const discountRow = discount > 0.009
+    ? `<tr><td style="padding:6px 0">${escapeHtml(discountLabel || 'Desconto')}</td><td style="padding:6px 0;text-align:right">- ${escapeHtml(fmtMoney(discount))}</td></tr>`
     : '';
   const shipRow = showShip
     ? `<tr><td style="padding:6px 0">Portes de envio</td><td style="padding:6px 0;text-align:right">${escapeHtml(fmtMoney(ship))}</td></tr>`
@@ -128,13 +136,14 @@ function summaryHtml({ isDelivery, shippingFee, subtotal, totalAmount }) {
   return `
 <table style="width:100%;max-width:400px;margin:16px 0;border-top:1px solid #ddd;padding-top:12px">
   <tr><td style="padding:6px 0">Subtotal (artigos)</td><td style="padding:6px 0;text-align:right">${escapeHtml(fmtMoney(subtotal))}</td></tr>
+  ${discountRow}
   ${shipRow}
   <tr><td style="padding:10px 0 0"><strong>${escapeHtml(totalLabel)}</strong></td><td style="padding:10px 0 0;text-align:right;font-size:18px"><strong>${escapeHtml(fmtMoney(total))}</strong></td></tr>
 </table>
 ${extra}`.trim();
 }
 
-function build({ orderId, customerName, totalAmount, shippingFee, isDelivery, items }) {
+function build({ orderId, customerName, totalAmount, shippingFee, isDelivery, items, discountAmount, discountLabel }) {
   const name = customerName?.trim() || 'Cliente';
   const oid = escapeHtml(orderId);
   const subtotal = itemsSubtotal(items || []);
@@ -151,7 +160,7 @@ Confirmámos o pagamento do teu pedido #${orderId}.
 Produtos encomendados:
 ${linesText(items)}
 
-${summaryText({ isDelivery, shippingFee, subtotal, totalAmount })}
+${summaryText({ isDelivery, shippingFee, subtotal, totalAmount, discountAmount, discountLabel })}
 
 ${deliveryPhrase}
 
@@ -168,7 +177,7 @@ Obrigado pela compra na HR Store.
     <p>Confirmámos o <strong>pagamento</strong> do teu pedido <strong>#${oid}</strong>.</p>
     <p style="margin-top:20px"><strong>Produtos encomendados</strong></p>
     ${linesHtml(items)}
-    ${summaryHtml({ isDelivery, shippingFee, subtotal, totalAmount })}
+    ${summaryHtml({ isDelivery, shippingFee, subtotal, totalAmount, discountAmount, discountLabel })}
     <p style="margin-top:20px">${escapeHtml(deliveryPhrase)}</p>
     <p style="margin-top:28px;color:#555">Obrigado pela compra na HR Store.</p>
   </div>

@@ -225,7 +225,8 @@ async function fetchOrderForPaymentEmail(orderId) {
   const { rows: orows } = await db.query(
     `
     SELECT o.id, o.total_amount, o.status, o.is_delivery, o.payment_method,
-           o.shipping_fee,
+           o.shipping_fee, COALESCE(o.discount_amount, 0) AS discount_amount,
+           o.coupon_code,
            c.full_name, c.email
       FROM orders o
       LEFT JOIN customers c ON c.id = o.customer_id
@@ -259,6 +260,8 @@ async function fetchOrderForPaymentEmail(orderId) {
     email: to,
     total_amount: row.total_amount,
     shipping_fee: row.shipping_fee,
+    discount_amount: row.discount_amount,
+    coupon_code: row.coupon_code,
     is_delivery: row.is_delivery,
     payment_method: row.payment_method,
     items: irows,
@@ -321,6 +324,10 @@ async function notifyOrderPaymentConfirmedById(orderId) {
       shippingFee: data.shipping_fee,
       isDelivery: data.is_delivery,
       items: data.items,
+      discountAmount: data.discount_amount,
+      discountLabel: String(data.coupon_code || '').toUpperCase() === 'BLACKFRIDAY'
+        ? 'Black Friday −15%'
+        : (data.coupon_code ? `Desconto (${data.coupon_code})` : 'Desconto'),
     });
 
     await sendMail({ to: data.email, subject, text, html });

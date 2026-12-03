@@ -292,7 +292,21 @@ class OrderService {
   // -------------------------------------------------------------
   // Histórico Geral (últimos 200)
   // -------------------------------------------------------------
-  async getOrderHistory() {
+  /**
+   * Histórico de pedidos.
+   * - Sem `month`: os 200 mais recentes (indicadores de hoje / por enviar).
+   * - Com `month` ("AAAA-MM"): todos os pedidos desse mês, no fuso de Lisboa.
+   */
+  async getOrderHistory({ month } = {}) {
+    if (month) {
+      const rows = await queryOrdersJoinedCustomer(
+        `WHERE o.created_at >= ($1::date)::timestamp AT TIME ZONE 'Europe/Lisbon'
+           AND o.created_at <  (($1::date) + INTERVAL '1 month')::timestamp AT TIME ZONE 'Europe/Lisbon'
+       ORDER BY o.created_at DESC`,
+        [`${month}-01`],
+      );
+      return this._attachItems(rows);
+    }
     const rows = await queryOrdersJoinedCustomer(
       `ORDER BY o.created_at DESC
        LIMIT 200`,

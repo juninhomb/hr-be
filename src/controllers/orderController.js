@@ -13,7 +13,11 @@ class OrderController {
 
   async listHistory(req, res, next) {
     try {
-      const orders = await OrderService.getOrderHistory();
+      const { month } = req.query;
+      if (month !== undefined && !/^\d{4}-(0[1-9]|1[0-2])$/.test(String(month))) {
+        return res.status(400).json({ error: 'Mês inválido (use AAAA-MM)' });
+      }
+      const orders = await OrderService.getOrderHistory(month ? { month: String(month) } : {});
       res.json(orders);
     } catch (error) { next(error); }
   }

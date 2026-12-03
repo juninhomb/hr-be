@@ -1,0 +1,554 @@
+[
+  {
+    "id": 364,
+    "sku": "BIQ-FIO-VER-XS",
+    "size_antigo": "38/xs",
+    "size_novo": "38/XS"
+  },
+  {
+    "id": 365,
+    "sku": "BIQ-FIO-VER-M",
+    "size_antigo": "42/m",
+    "size_novo": "42/M"
+  },
+  {
+    "id": 379,
+    "sku": "BIQ-BAB-PRETO-S",
+    "size_antigo": "40/s",
+    "size_novo": "40/S"
+  },
+  {
+    "id": 406,
+    "sku": "CAL-OLI-BRA-SM",
+    "size_antigo": "s/M",
+    "size_novo": "S/M"
+  },
+  {
+    "id": 418,
+    "sku": "LEN-ONC-BEG",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 419,
+    "sku": "LEN-ONC-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 420,
+    "sku": "LEN-ONC-CIN",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 421,
+    "sku": "LEN-PAI-BEG",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 422,
+    "sku": "LEN-PAI-MAR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 423,
+    "sku": "LEN-PAI-VER",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 424,
+    "sku": "LEN-PAI-TER",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 425,
+    "sku": "LEN-PAI-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 426,
+    "sku": "VES-OMB-OFF",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 427,
+    "sku": "VES-OMB-CAS",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 428,
+    "sku": "VES-OMB-BOR",
+    "size_antigo": "tam U",
+    "size_novo": "U"
+  },
+  {
+    "id": 429,
+    "sku": "VES-OMB-PRE",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 430,
+    "sku": "BLU-GOL-OFF",
+    "size_antigo": "tam U",
+    "size_novo": "U"
+  },
+  {
+    "id": 431,
+    "sku": "BLU-GOL-ARE",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 432,
+    "sku": "BLU-GOL-BOR",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 451,
+    "sku": "COL-TRI-CAS-LXL",
+    "size_antigo": "l/xl",
+    "size_novo": "L/XL"
+  },
+  {
+    "id": 468,
+    "sku": "CAM-ACE-OFF-L",
+    "size_antigo": "l",
+    "size_novo": "L"
+  },
+  {
+    "id": 469,
+    "sku": "CAM-ACE-OFF-XL",
+    "size_antigo": "xl",
+    "size_novo": "XL"
+  },
+  {
+    "id": 473,
+    "sku": "CAL-JEA-WID-36",
+    "size_antigo": "s/36",
+    "size_novo": "S/36"
+  },
+  {
+    "id": 475,
+    "sku": "CAL-JEA-WID-34",
+    "size_antigo": "xs/34",
+    "size_novo": "XS/34"
+  },
+  {
+    "id": 486,
+    "sku": "CAS-PEL-LON-PRE",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 487,
+    "sku": "CAS-PEL-LON-CAS",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 488,
+    "sku": "CAS-PEL-LON-OFF",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 489,
+    "sku": "CAS-PEL-CUR-PRE",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 490,
+    "sku": "CAS-PEL-CUR-CAS",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 491,
+    "sku": "CAS-PEL-CUR-OFF",
+    "size_antigo": "tam u",
+    "size_novo": "U"
+  },
+  {
+    "id": 493,
+    "sku": "JAQ-KIS-OFF-L",
+    "size_antigo": "l",
+    "size_novo": "L"
+  },
+  {
+    "id": 494,
+    "sku": "JAQ-KIS-OFF-XL",
+    "size_antigo": "xl",
+    "size_novo": "XL"
+  },
+  {
+    "id": 505,
+    "sku": "SOB-OFF-U",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 506,
+    "sku": "SOB-CAS-U",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 507,
+    "sku": "SOB-PRE-U",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 508,
+    "sku": "SOB-BOR-U",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 514,
+    "sku": "BOD-LIA-OFF-SM",
+    "size_antigo": "s/m",
+    "size_novo": "S/M"
+  },
+  {
+    "id": 515,
+    "sku": "BOD-LIA-OFF-LXL",
+    "size_antigo": "l/xl",
+    "size_novo": "L/XL"
+  },
+  {
+    "id": 516,
+    "sku": "BOD-LIA-PRE-SM",
+    "size_antigo": "s/m",
+    "size_novo": "S/M"
+  },
+  {
+    "id": 517,
+    "sku": "BOD-LIA-PRE-LXL",
+    "size_antigo": "l/xl",
+    "size_novo": "L/XL"
+  },
+  {
+    "id": 518,
+    "sku": "BOD-LIA-CAS-SM",
+    "size_antigo": "s/m",
+    "size_novo": "S/M"
+  },
+  {
+    "id": 519,
+    "sku": "BOD-LIA-CAS-LXL",
+    "size_antigo": "l/xl",
+    "size_novo": "L/XL"
+  },
+  {
+    "id": 554,
+    "sku": "BLU-GOL-VER",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 560,
+    "sku": "SHO-SAI-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 561,
+    "sku": "SHO-SAI-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 570,
+    "sku": "CON-ELO-CAS-",
+    "size_antigo": "xl",
+    "size_novo": "XL"
+  },
+  {
+    "id": 585,
+    "sku": "GOL-ALT-PRE",
+    "size_antigo": "TAM U",
+    "size_novo": "U"
+  },
+  {
+    "id": 589,
+    "sku": "CAL-JEA-S",
+    "size_antigo": "s",
+    "size_novo": "S"
+  },
+  {
+    "id": 590,
+    "sku": "CAL-JEA-M",
+    "size_antigo": "m",
+    "size_novo": "M"
+  },
+  {
+    "id": 591,
+    "sku": "CAL-JEA-L",
+    "size_antigo": "l",
+    "size_novo": "L"
+  },
+  {
+    "id": 592,
+    "sku": "BLU-GOL-LA",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 594,
+    "sku": "CAL-CAM-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 595,
+    "sku": "CAL-CAM-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 596,
+    "sku": "CAL-CAM-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 597,
+    "sku": "BLU-TER-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 598,
+    "sku": "BLU-TER-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 599,
+    "sku": "BLU-TER-BEG",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 600,
+    "sku": "BLU-TER-BRA",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 601,
+    "sku": "BLU-TER-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 602,
+    "sku": "BLU-TER-ROS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 603,
+    "sku": "BLU-TER-MAR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 607,
+    "sku": "CAL-XAD-BEG",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 608,
+    "sku": "CAL-XAD-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 609,
+    "sku": "CON-EMM-VER",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 611,
+    "sku": "CON-EMM-OFF",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 612,
+    "sku": "CON-EMM-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 613,
+    "sku": "CON-EMM-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 616,
+    "sku": "CAL-CAM-VER",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 617,
+    "sku": "SHO-CIN-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 618,
+    "sku": "SHO-CIN-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 619,
+    "sku": "BLU-TUL-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 620,
+    "sku": "BLU-TUL-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 626,
+    "sku": "BLU-TRA-MAR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 627,
+    "sku": "BLU-TRA-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 628,
+    "sku": "BLU-TRA-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 629,
+    "sku": "BLU-TRA-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 630,
+    "sku": "BLU-TRA-AZU",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 631,
+    "sku": "JAQ-CAR-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 632,
+    "sku": "JAQ-CAR-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 635,
+    "sku": "BLU-TUL-GOL-PRE",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 637,
+    "sku": "BLU-GOL-TUL-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 638,
+    "sku": "BLU-GOL-TUL-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 639,
+    "sku": "CON-CEL-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 640,
+    "sku": "CON-CEL-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 641,
+    "sku": "JAQ-PUFF-OFF",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 642,
+    "sku": "JAQ-PUF-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 643,
+    "sku": "BLU-LIS-CIN",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 644,
+    "sku": "BLU-LIS-VER",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 645,
+    "sku": "BLU-LIS-MAR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 646,
+    "sku": "BLU-LIS-BEG",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 647,
+    "sku": "BLU-LIS-BOR",
+    "size_antigo": "u",
+    "size_novo": "U"
+  },
+  {
+    "id": 648,
+    "sku": "JAQ-LA-CAS",
+    "size_antigo": "u",
+    "size_novo": "U"
+  }
+]

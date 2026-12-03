@@ -910,7 +910,7 @@ function groupProductRows(rows) {
         id: r.variant_id,
         sku: r.sku,
         color: r.color,
-        size: r.size,
+        size: normalizeSizeLabel(r.size),
         stock_quantity: stock,
         // Imagem específica desta variante (override). Cliente faz fallback
         // para `product.image_placeholder_url` quando esta vier null.
@@ -921,7 +921,7 @@ function groupProductRows(rows) {
       });
       p.total_stock += stock;
       if (r.color) p.colors.add(r.color);
-      if (r.size) p.sizes.add(r.size);
+      if (r.size) p.sizes.add(normalizeSizeLabel(r.size));
     }
   }
   // Set → Array (JSON-friendly)
@@ -930,6 +930,18 @@ function groupProductRows(rows) {
     colors: Array.from(p.colors),
     sizes: Array.from(p.sizes),
   }));
+}
+
+/**
+ * Normaliza o tamanho para apresentação no site público: trim, espaços
+ * repetidos colapsados, maiúsculas e «TAM U» → «U». Evita botões duplicados
+ * («u», «U», «TAM U») quando o cadastro das variantes é inconsistente.
+ */
+function normalizeSizeLabel(raw) {
+  if (raw == null) return raw;
+  const t = String(raw).trim().replace(/\s+/g, ' ').toLocaleUpperCase('pt-PT');
+  if (!t) return raw;
+  return t === 'TAM U' ? 'U' : t;
 }
 
 const MAX_CUSTOMER_NOTES_LEN = 2000;

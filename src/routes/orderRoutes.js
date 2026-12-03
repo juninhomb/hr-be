@@ -28,6 +28,7 @@ router.get('/diagnostics/stripe-env', OrderController.stripeEnvDiagnostics);
 
 // Dashboard & Analytics
 router.get('/dashboard/stats', DashboardController.getStats);
+router.get('/dashboard/finance', DashboardController.getFinance);
 
 // Vendas / Pedidos
 router.get('/pending', OrderController.listPending);
@@ -124,6 +125,7 @@ router.get('/customers', CustomerController.list);
 router.post('/customers', CustomerController.store);
 router.delete('/customers/:whatsapp/addresses/:addressId', CustomerController.destroySavedAddress);
 router.post('/customers/:whatsapp/addresses', CustomerController.storeSavedAddress);
+router.get('/customers/:whatsapp/orders', CustomerController.orders);
 router.get('/customers/:whatsapp', CustomerController.show);
 router.delete('/customers/:whatsapp', CustomerController.destroy);
 

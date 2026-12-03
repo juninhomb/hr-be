@@ -1,28 +1,33 @@
 const db = require('../config/db');
 
+// Datas no fuso de Lisboa, independentemente do TimeZone da sessão Postgres.
+// `created_at` é TIMESTAMP sem fuso, gravado na hora da sessão.
+const LISBON_TODAY = `((now() AT TIME ZONE 'Europe/Lisbon')::date)`;
+const lisbonDate = (col) => `((${col}::timestamptz AT TIME ZONE 'Europe/Lisbon')::date)`;
+
 class DashboardService {
   async getStats() {
     // Estatísticas agregadas (cards principais)
     const aggregate = `
       SELECT
         (SELECT COUNT(*)::int FROM orders
-          WHERE created_at >= CURRENT_DATE
+          WHERE ${lisbonDate('created_at')} = ${LISBON_TODAY}
             AND status IN ('pago','expedido','enviado','entregue')) AS orders_paid_today,
-        (SELECT COUNT(*)::int FROM orders WHERE created_at >= CURRENT_DATE) AS orders_placed_today,
+        (SELECT COUNT(*)::int FROM orders WHERE ${lisbonDate('created_at')} = ${LISBON_TODAY}) AS orders_placed_today,
         (SELECT COALESCE(SUM(total_amount), 0)::float
            FROM orders
-          WHERE status IN ('pago','expedido','enviado','entregue') AND created_at >= CURRENT_DATE) AS revenue_today,
-        (SELECT COALESCE(SUM(total_amount), 0)::float
-           FROM orders
-          WHERE status IN ('pago','expedido','enviado','entregue')
-            AND created_at >= CURRENT_DATE - INTERVAL '7 days') AS revenue_7d,
+          WHERE status IN ('pago','expedido','enviado','entregue') AND ${lisbonDate('created_at')} = ${LISBON_TODAY}) AS revenue_today,
         (SELECT COALESCE(SUM(total_amount), 0)::float
            FROM orders
           WHERE status IN ('pago','expedido','enviado','entregue')
-            AND (created_at::date) >= (date_trunc('month', CURRENT_DATE)::date)
-            AND (created_at::date) < ((date_trunc('month', CURRENT_DATE) + INTERVAL '1 month')::date)
+            AND ${lisbonDate('created_at')} >= ${LISBON_TODAY} - 7) AS revenue_7d,
+        (SELECT COALESCE(SUM(total_amount), 0)::float
+           FROM orders
+          WHERE status IN ('pago','expedido','enviado','entregue')
+            AND ${lisbonDate('created_at')} >= (date_trunc('month', ${LISBON_TODAY})::date)
+            AND ${lisbonDate('created_at')} < ((date_trunc('month', ${LISBON_TODAY}) + INTERVAL '1 month')::date)
         ) AS revenue_current_month,
-        ((date_trunc('month', CURRENT_DATE)::date)::text) AS stats_month_anchor,
+        ((date_trunc('month', ${LISBON_TODAY})::date)::text) AS stats_month_anchor,
         (SELECT COUNT(*)::int FROM product_variants
           WHERE stock_quantity BETWEEN 1 AND 2) AS low_stock_count,
         (SELECT COUNT(*)::int FROM product_variants WHERE stock_quantity = 0) AS out_of_stock_count,
@@ -48,8 +53,8 @@ class DashboardService {
     const revenueSeries = `
       WITH dias AS (
         SELECT generate_series(
-          CURRENT_DATE - INTERVAL '13 days',
-          CURRENT_DATE,
+          ${LISBON_TODAY} - INTERVAL '13 days',
+          ${LISBON_TODAY},
           INTERVAL '1 day'
         )::date AS dia
       )
@@ -59,7 +64,7 @@ class DashboardService {
         COUNT(o.id)::int AS orders_count
       FROM dias d
       LEFT JOIN orders o
-        ON o.created_at::date = d.dia
+        ON ${lisbonDate('o.created_at')} = d.dia
        AND o.status IN ('pago', 'expedido', 'enviado', 'entregue')
       GROUP BY d.dia
       ORDER BY d.dia ASC

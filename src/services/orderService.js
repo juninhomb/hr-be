@@ -315,6 +315,18 @@ class OrderService {
   }
 
   // -------------------------------------------------------------
+  // Todos os pedidos de um cliente (consulta em Clientes, sem LIMIT)
+  // -------------------------------------------------------------
+  async getOrdersByCustomerId(customerId) {
+    const rows = await queryOrdersJoinedCustomer(
+      `WHERE o.customer_id = $1
+       ORDER BY o.created_at DESC`,
+      [customerId],
+    );
+    return this._attachItems(rows);
+  }
+
+  // -------------------------------------------------------------
   // Detalhe de um pedido
   // -------------------------------------------------------------
   async getOrderById(id) {
